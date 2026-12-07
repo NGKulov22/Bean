@@ -1,0 +1,54 @@
+PASS  raw: 13611 rows, 17 columns, no missing values
+PASS  raw: exactly 68 duplicate rows (all Horoz)
+PASS  bean_clean: columns
+PASS  bean_clean: 13543 rows = 13611 - 68
+PASS  bean_clean: source_row unique, ascending, within raw
+PASS  bean_clean: values identical to raw rows at source_row
+PASS  bean_clean: class_name identical to raw
+PASS  bean_clean: no duplicate rows (8 features)
+PASS  bean_clean: removed rows are exactly the raw duplicates
+PASS  bean_clean: no NaN/inf
+PASS  class ids: alphabetical 0..6
+PASS  split sizes 9480/2031/2032  [{'train': 9480, 'test': 2032, 'val': 2031}]
+PASS  split: class shares equal within 0.1 pp (stratified)  [0.054 pp]
+PASS  split: no identical feature vector in two different splits (no leakage)  [0 shared]
+PASS  scaler params = train-only mean/std (ddof=0)
+PASS  scaler params differ from all-data statistics (not fitted on val/test)
+PASS  preprocessing.json: feature_order / class_names / seed
+PASS  preprocessing.json: split counts
+PASS  model_ready/train.csv: columns, shape, labels
+PASS  model_ready/train.csv: features = (raw - mean)/std, row order = bean_clean order  [max diff 5.1e-07]
+PASS  model_ready/train.csv: no NaN/inf, class_id in 0..6
+PASS  model_ready/val.csv: columns, shape, labels
+PASS  model_ready/val.csv: features = (raw - mean)/std, row order = bean_clean order  [max diff 2.6e-07]
+PASS  model_ready/val.csv: no NaN/inf, class_id in 0..6
+PASS  model_ready/test.csv: columns, shape, labels
+PASS  model_ready/test.csv: features = (raw - mean)/std, row order = bean_clean order  [max diff 2.8e-07]
+PASS  model_ready/test.csv: no NaN/inf, class_id in 0..6
+PASS  train.csv: mean 0 / std 1 per feature
+PASS  extended: scaler = train-only stats of 11 features
+PASS  model_ready_extended/train.csv: = (derived features - mean)/std
+PASS  model_ready_extended/val.csv: = (derived features - mean)/std
+PASS  model_ready_extended/test.csv: = (derived features - mean)/std
+PASS  all16: same rows/split/labels as bean_clean and 16 original columns equal raw
+PASS  robustness/test_mild.csv: 2032 rows, labels = test labels, finite, differs from clean
+PASS  robustness/test_moderate.csv: 2032 rows, labels = test labels, finite, differs from clean
+PASS  robustness/test_strong.csv: 2032 rows, labels = test labels, finite, differs from clean
+PASS  robustness raw-units file: 3 x 2032 rows; scaled files = (raw - mean)/std
+PASS  robustness: physical bounds respected (Extent, Solidity, roundness, SF4 <= 1)
+PASS  augmented: 3 x 9480 rows, first block = clean train.csv, noisy copies share train labels
+PASS  notebook: executed, no error outputs
+PASS  notebook: no unfilled placeholders (@@, TBD)
+PASS  notebook: data TODO removed -> # TODO: разпределение на сортовете
+PASS  notebook: data TODO removed -> # TODO: кутийни диаграми
+PASS  notebook: data TODO removed -> # TODO: корелации
+PASS  notebook: data TODO removed -> # TODO: двумерни проекции
+PASS  notebook: data TODO removed -> # TODO: използвайте само SHAPE_FEATURES
+PASS  notebook: data TODO removed -> # TODO: кодирайте
+PASS  notebook: data TODO removed -> # TODO: разделете
+PASS  notebook: data TODO removed -> # TODO: мащабирайте
+PASS  notebook: data TODO removed -> # TODO: конструирайте
+PASS  notebook: data TODO removed -> # TODO: експеримент: подобряват
+PASS  notebook: data TODO removed -> preprocessing = {}   # TODO
+
+ALL CHECKS PASSED

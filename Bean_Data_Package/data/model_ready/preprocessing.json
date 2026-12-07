@@ -1,0 +1,127 @@
+{
+  "dataset": "Dry Bean Dataset (Koklu & Ozkan, 2020), 8 dimensionless shape features, duplicates removed",
+  "seed": 42,
+  "feature_order": [
+    "AspectRation",
+    "Eccentricity",
+    "Extent",
+    "Solidity",
+    "roundness",
+    "Compactness",
+    "ShapeFactor3",
+    "ShapeFactor4"
+  ],
+  "scaler": {
+    "type": "z-score",
+    "formula": "(x - mean) / std",
+    "std_ddof": 0,
+    "fitted_on": "train only",
+    "mean": [
+      1.5804812098894725,
+      0.750191791795407,
+      0.7500673483714498,
+      0.9871423505803317,
+      0.8739980056472341,
+      0.8004679411362587,
+      0.6445151558713442,
+      0.9950504464825529
+    ],
+    "std": [
+      0.24478631680115176,
+      0.09168465725833484,
+      0.048587875626385016,
+      0.004682001823812519,
+      0.05902561785036484,
+      0.06136962672545062,
+      0.0985051215622952,
+      0.00440971338623643
+    ]
+  },
+  "class_names": [
+    "Barbunya",
+    "Bombay",
+    "Cali",
+    "Dermason",
+    "Horoz",
+    "Seker",
+    "Sira"
+  ],
+  "class_ids": {
+    "Barbunya": 0,
+    "Bombay": 1,
+    "Cali": 2,
+    "Dermason": 3,
+    "Horoz": 4,
+    "Seker": 5,
+    "Sira": 6
+  },
+  "class_counts_train": [
+    925,
+    366,
+    1141,
+    2482,
+    1302,
+    1419,
+    1845
+  ],
+  "class_weight_balanced": [
+    1.4641,
+    3.7002,
+    1.1869,
+    0.5456,
+    1.0402,
+    0.9544,
+    0.734
+  ],
+  "input_ranges_raw": {
+    "train": {
+      "AspectRation": {
+        "min": 1.036422681482383,
+        "max": 2.430306446836626
+      },
+      "Eccentricity": {
+        "min": 0.2627743751390126,
+        "max": 0.9114229684680053
+      },
+      "Extent": {
+        "min": 0.55531471681117,
+        "max": 0.8661946405648266
+      },
+      "Solidity": {
+        "min": 0.9192461570857022,
+        "max": 0.9946774999456888
+      },
+      "roundness": {
+        "min": 0.4896182562412148,
+        "max": 0.9906853996160323
+      },
+      "Compactness": {
+        "min": 0.6405767589768725,
+        "max": 0.9816111426486926
+      },
+      "ShapeFactor3": {
+        "min": 0.41033858414131424,
+        "max": 0.9635604353720723
+      },
+      "ShapeFactor4": {
+        "min": 0.9476874027098624,
+        "max": 0.9997325300471389
+      }
+    }
+  },
+  "consistency_rules": [
+    "Eccentricity = sqrt(1 - 1/AspectRation^2)",
+    "ShapeFactor3 = Compactness^2",
+    "ShapeFactor4 = ShapeFactor3 * AspectRation",
+    "Compactness = sqrt(ShapeFactor4 / AspectRation)"
+  ],
+  "split": {
+    "method": "train_test_split двукратно, stratify=class_id, random_state=42: 70% train / 15% val / 15% test",
+    "rows": {
+      "train": 9480,
+      "val": 2031,
+      "test": 2032
+    },
+    "rows_removed_as_duplicates": 68
+  }
+}
