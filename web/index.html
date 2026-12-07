@@ -157,6 +157,13 @@
       <p class="hint">Предсказанието се изпълнява изцяло във вашия браузър. Данните не напускат устройството ви.</p>
     </div>
 
+    <figure class="card arch-card">
+      <h2>Архитектура на модела</h2>
+      <img src="img/architecture_final.png" width="471" height="620" loading="lazy"
+           alt="Диаграма на модела: вход с 8 показателя, скрит слой Dense със 128 неврона и ReLU (1 152 параметъра), изходен слой Dense със 7 неврона и softmax (903 параметъра), общо 2 055 параметъра.">
+      <figcaption class="hint">Малка невронна мрежа (MLP): 8 входа → 128 неврона (ReLU) → 7 изхода (softmax), общо 2 055 параметъра. Обучена е върху чистите обучаващи данни.</figcaption>
+    </figure>
+
     <div class="grid3">
       <article class="card">
         <h2>Данни</h2>
