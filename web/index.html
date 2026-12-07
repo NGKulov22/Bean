@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d3a">
+<title>BeanShape – разпознаване на сорт боб по форма</title>
+<meta name="description" content="Определя сорта на бобено зърно или чистотата на партида само по безразмерни показатели на формата.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4d3a'/%3E%3Cpath d='M22 9c-5-2-12 1-12 8 0 5 4 7 8 6 5-1 7-9 4-14z' fill='%23f1e7d0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#single" aria-label="BeanShape">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M22 9c-5-2-12 1-12 8 0 5 4 7 8 6 5-1 7-9 4-14z" fill="#f1e7d0"/><path d="M13 22c1-4 4-8 8-10" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+      <span>Bean<b>Shape</b></span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Режими">
+      <button role="tab" id="tab-single" aria-controls="panel-single" aria-selected="true">Едно зърно</button>
+      <button role="tab" id="tab-batch" aria-controls="panel-batch" aria-selected="false" tabindex="-1">Партида</button>
+      <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">За модела</button>
+    </nav>
+    <div class="status" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="status-text">Зареждане…</span></div>
+  </div>
+</header>
+
+<div class="banner" id="demo-banner" hidden>
+  <div class="wrap"><strong>Демо режим.</strong> Обученият модел (<code>model/model.json</code>) още не е свързан – резултатите са от опростен класификатор по близост до среден профил на сорта и <u>не отразяват</u> крайния модел.</div>
+</div>
+
+<main id="main" class="wrap">
+
+  <!-- ============ ЕДНО ЗЪРНО ============ -->
+  <section id="panel-single" role="tabpanel" aria-labelledby="tab-single">
+    <div class="lead">
+      <h1>Кой сорт е това зърно?</h1>
+      <p>Въведете пет показателя за формата на зърното. Те са отношения, а не размери, затова не зависят от това колко близо е снимано.</p>
+    </div>
+
+    <div class="grid2">
+      <form class="card" id="single-form" autocomplete="off" novalidate>
+        <div class="card-head">
+          <h2>Показатели на зърното</h2>
+          <div class="examples" aria-label="Примерни зърна">
+            <span>Пример:</span>
+            <span id="example-chips" class="chips"></span>
+          </div>
+        </div>
+
+        <div class="fields" id="fields"></div>
+
+        <div class="derived">
+          <div class="derived-head">
+            <h3>Изчислени автоматично</h3>
+            <p>Тези три показателя са точни функции на другите, затова не се въвеждат ръчно.</p>
+          </div>
+          <dl id="derived" class="derived-list"></dl>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="btn-predict">Определи сорта</button>
+          <button type="button" class="btn ghost" id="btn-clear">Изчисти</button>
+        </div>
+      </form>
+
+      <section class="card result" id="result" aria-live="polite">
+        <div class="empty" id="result-empty">
+          <svg viewBox="0 0 120 80" width="120" aria-hidden="true"><ellipse cx="60" cy="40" rx="38" ry="24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 6"/><ellipse cx="60" cy="40" rx="20" ry="12" fill="currentColor" opacity=".12"/></svg>
+          <p>Изберете пример или въведете стойности и натиснете <b>„Определи сорта“</b>.</p>
+        </div>
+        <div id="result-body" hidden>
+          <p class="eyebrow">Най-вероятен сорт</p>
+          <h2 class="variety" id="res-name">–</h2>
+          <div class="conf">
+            <div class="conf-top"><span>Увереност на модела</span><b id="res-conf">–</b></div>
+            <div class="meter" role="img" id="res-meter"><i></i></div>
+          </div>
+          <div class="notice" id="res-notice"></div>
+          <h3 class="sub">Вероятности по сортове</h3>
+          <ol class="probs" id="res-probs"></ol>
+          <div class="warnings" id="res-warnings"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ ПАРТИДА ============ -->
+  <section id="panel-batch" role="tabpanel" aria-labelledby="tab-batch" hidden>
+    <div class="lead">
+      <h1>Проверка на партида</h1>
+      <p>Качете CSV файл с измервания на много зърна (по един ред на зърно). Ще видите от какви сортове се състои партидата и дали изглежда чиста.</p>
+    </div>
+
+    <div class="grid-batch">
+      <div class="card">
+        <label class="drop" id="drop" for="file">
+          <input type="file" id="file" accept=".csv,text/csv,text/plain">
+          <svg viewBox="0 0 48 48" width="44" aria-hidden="true"><path d="M24 32V10M24 10l-9 9M24 10l9 9M8 34v4h32v-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Плъзнете CSV файл тук</strong>
+          <span>или натиснете за избор</span>
+        </label>
+        <p class="hint">Нужни колони (в произволен ред): <code id="need-cols"></code>. Разделител – запетая или точка и запетая. Ако има колона <code>class_name</code> с истинския сорт, ще покажем и съвпадението.</p>
+        <div class="samples">
+          <span>Пробвайте с пример:</span>
+          <button class="chip" data-sample="sample_pure_seker.csv">Чиста партида (Seker)</button>
+          <button class="chip" data-sample="sample_mixed.csv">С малко примеси</button>
+          <button class="chip" data-sample="sample_contaminated.csv">Силно смесена</button>
+        </div>
+        <div class="rule">
+          <div class="rule-top"><label for="purity">Праг за „чиста“ партида</label><b id="purity-val">75%</b></div>
+          <input type="range" id="purity" min="50" max="100" step="1" value="75">
+          <p class="hint">Партидата е <b>чиста</b>, ако поне този дял от зърната са от един сорт, разпознати с достатъчна увереност. Моделът греши и при чисти партиди (по форма ≈ 8 от 10 зърна се разпознават правилно), затова прагът не е 100%.</p>
+        </div>
+      </div>
+
+      <div id="batch-out" class="batch-out" aria-live="polite">
+        <div class="card empty" id="batch-empty">
+          <svg viewBox="0 0 120 80" width="120" aria-hidden="true"><rect x="14" y="30" width="92" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 6"/><rect x="14" y="30" width="40" height="18" rx="9" fill="currentColor" opacity=".12"/></svg>
+          <p>Резултатът ще се покаже тук.</p>
+        </div>
+        <div id="batch-body" hidden>
+          <div class="card verdict" id="verdict"></div>
+          <div class="card">
+            <h2>Състав на партидата</h2>
+            <div class="stack" id="stack" role="img"></div>
+            <table class="comp" id="comp"><thead><tr><th>Сорт</th><th class="num">Зърна</th><th class="num">Дял</th><th class="num">Ср. увереност</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Зърна по отделно</h2><button class="btn ghost small" id="btn-dl">Свали резултатите (CSV)</button></div>
+            <div class="tablewrap"><table class="rows" id="rows"><thead></thead><tbody></tbody></table></div>
+            <p class="hint" id="rows-note"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ЗА МОДЕЛА ============ -->
+  <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="lead">
+      <h1>За модела</h1>
+      <p>Какво прави приложението, върху какви данни е обучено и кога не бива да му се доверявате.</p>
+    </div>
+
+    <div class="card flow-card">
+      <h2>Път на данните</h2>
+      <ol class="flow">
+        <li><b>Вход</b><span>8 безразмерни показателя</span></li>
+        <li><b>Подготовка</b><span>(x − средно) / стд.откл. по <code>preprocessing.json</code></span></li>
+        <li><b>MLP</b><span id="about-arch">невронна мрежа</span></li>
+        <li><b>Softmax</b><span>вероятности за 7 сорта</span></li>
+        <li><b>Резултат</b><span>сорт + увереност</span></li>
+      </ol>
+      <p class="hint">Предсказанието се изпълнява изцяло във вашия браузър. Данните не напускат устройството ви.</p>
+    </div>
+
+    <div class="grid3">
+      <article class="card">
+        <h2>Данни</h2>
+        <p><a href="https://archive.ics.uci.edu/dataset/602/dry+bean+dataset" target="_blank" rel="noopener">Dry Bean Dataset</a> (Koklu и Ozkan, 2020; CC BY 4.0): 13 611 зърна от 7 сорта, измерени по снимки от индустриална камера.</p>
+        <p>След премахване на 68 точни дубликата остават <b>13 543</b> зърна, разделени 70 / 15 / 15 (обучение / валидация / тест). От 16 показателя са използвани само безразмерните.</p>
+        <dl class="kv" id="about-split"></dl>
+      </article>
+      <article class="card">
+        <h2>Какво може</h2>
+        <ul class="list">
+          <li>Разпознава 7 сорта: <span id="about-classes"></span>.</li>
+          <li>Праг на клиента: точност поне <b>75%</b> върху тестови данни.</li>
+          <li>Само по форма се постига най-много около <b>79%</b>. Със размери би било ≈ 92%, но те зависят от разстоянието на снимката.</li>
+          <li>Показва увереност и предупреждава, когато е несигурен.</li>
+        </ul>
+      </article>
+      <article class="card warn">
+        <h2>Ограничения – кога да не го ползвате</h2>
+        <ul class="list">
+          <li><b>Dermason и Sira</b> са почти неразличими по форма; <b>Bombay</b> се познава най-вече по размер и често се бърка с Cali и Sira.</li>
+          <li>Показатели от снимка с телефон са по-шумни от тези на индустриалната камера. При симулиран шум точността пада значително – най-чувствителни са <code>roundness</code> и <code>ShapeFactor4</code>.</li>
+          <li>Не ползвайте за решения със сериозни последици без проверка в лаборатория.</li>
+          <li>Сортове извън тези седем моделът не познава – ще предложи най-близкия, затова гледайте увереността.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="card">
+      <h2>Как да четем показателите</h2>
+      <div class="tablewrap"><table class="rows plain" id="about-features"><thead><tr><th>Показател</th><th>Значение</th><th>Как се получава</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">BeanShape · Казус 4 · Изкуствени невронни мрежи · Данни: Koklu &amp; Ozkan (2020), CC BY 4.0</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
